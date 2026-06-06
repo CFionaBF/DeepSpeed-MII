@@ -39,9 +39,9 @@ class MIITokenizerWrapper(ABC):
 
 
 class HFTokenizer(MIITokenizerWrapper):
-    def __init__(self, tokenizer: Union[str, object]) -> None:
+    def __init__(self, tokenizer: Union[str, object], trust_remote_code: bool = False) -> None:
         if isinstance(tokenizer, str):
-            tokenizer = AutoTokenizer.from_pretrained(tokenizer, trust_remote_code=True)
+            tokenizer = AutoTokenizer.from_pretrained(tokenizer, trust_remote_code=trust_remote_code)
             tokenizer.pad_token = tokenizer.eos_token
         super().__init__(tokenizer)
 
@@ -70,7 +70,10 @@ class HFTokenizer(MIITokenizerWrapper):
 def load_tokenizer(model_config: "ModelConfig") -> MIITokenizerWrapper:
     provider = model_config.provider
     if provider == ModelProvider.HUGGING_FACE:
-        tokenizer = HFTokenizer(model_config.tokenizer)
+        tokenizer = HFTokenizer(
+            model_config.tokenizer,
+            trust_remote_code=getattr(model_config, "trust_remote_code", False),
+        )
     else:
         raise ValueError(f"Unknown model provider {provider}")
 

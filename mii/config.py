@@ -107,6 +107,14 @@ class ModelConfig(DeepSpeedConfigModel):
     HuggingFace tokenizer to be used.
     """
 
+    trust_remote_code: bool = False
+    """
+    Whether to allow loading a tokenizer/model that ships custom Python code
+    (HuggingFace `trust_remote_code`). Enabling this executes code from the
+    model repository, so it defaults to False and must be opted into explicitly
+    for repositories you trust.
+    """
+
     task: Optional[TaskType] = TaskType.TEXT_GENERATION
     """
     Name of the task to be performed by the model.
